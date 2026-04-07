@@ -1,0 +1,87 @@
+body{
+  margin:0;
+  background:black;
+  color:white;
+  overflow:hidden;
+  font-family:sans-serif;
+}
+
+/* SCAN LINE EFFECT */
+.scanline{
+  position:fixed;
+  width:100%;
+  height:2px;
+  background:#00d4ff;
+  animation:scan 6s linear infinite;
+  opacity:.2;
+}
+
+@keyframes scan{
+  0%{top:0;}
+  100%{top:100%;}
+}
+
+/* HOLOGRAM */
+#hologram{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:400px;
+  height:400px;
+}
+
+/* NAV */
+.nav{
+  position:fixed;
+  top:20px;
+  left:20px;
+}
+
+/* BUTTON */
+.ai-btn{
+  position:fixed;
+  right:40px;
+  bottom:40px;
+  width:70px;height:70px;
+  background:linear-gradient(45deg,#00d4ff,#39ffb0);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+/* CHAT */
+.chat{
+  position:fixed;
+  right:40px;
+  bottom:40px;
+  width:350px;
+  height:500px;
+  background:rgba(0,0,0,.8);
+  backdrop-filter:blur(20px);
+  display:flex;
+  flex-direction:column;
+  transform:scale(0);
+  transition:.4s;
+}
+
+.chat.active{
+  transform:scale(1);
+}
+
+.chat-body{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+}
+
+.message{
+  padding:10px;
+  margin:5px;
+  border-radius:10px;
+}
+
+.user{background:#2563eb;}
+.bot{background:#00d4ff22;}

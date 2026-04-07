@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🧠 Neuro AI • Ultimate System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+
+/* 🌌 BASE */
+body{
+  margin:0;
+  font-family:'Outfit',sans-serif;
+  background:#020617;
+  color:white;
+  overflow:hidden;
+}
+
+/* 🌌 PARTICLES BG */
+canvas{
+  position:fixed;
+  inset:0;
+}
+
+/* 🧬 NAVBAR */
+.navbar{
+  position:fixed;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:20px;
+  backdrop-filter:blur(20px);
+}
+
+.logo{
+  font-weight:800;
+  font-size:18px;
+}
+
+.status{
+  color:#39ffb0;
+}
+
+/* 🧠 HERO */
+.hero{
+  position:absolute;
+  top:30%;
+  left:8%;
+}
+
+.hero h1{
+  font-size:70px;
+}
+
+.hero span{color:#00d4ff;}
+.hero em{color:#39ffb0;font-style:normal;}
+
+/* 🧬 3D HOLOGRAM */
+#hologram{
+  position:absolute;
+  right:10%;
+  top:25%;
+  width:350px;
+  height:350px;
+}
+
+/* 🤖 CHAT BUTTON */
+.chat-btn{
+  position:fixed;
+  right:40px;
+  bottom:40px;
+  background:linear-gradient(45deg,#00d4ff,#39ffb0);
+  padding:20px;
+  border-radius:50%;
+  cursor:pointer;
+  animation:float 2s infinite;
+}
+
+@keyframes float{
+  50%{transform:translateY(-10px);}
+}
+
+/* 💬 CHAT */
+.chat{
+  position:fixed;
+  right:40px;
+  bottom:40px;
+  width:360px;
+  height:520px;
+  background:rgba(10,20,40,.95);
+  backdrop-filter:blur(20px);
+  border-radius:20px;
+  display:flex;
+  flex-direction:column;
+
+  transform:scale(0);
+  transition:.4s;
+}
+
+.chat.active{
+  transform:scale(1);
+}
+
+.chat-header{
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.chat-body{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+}
+
+.message{
+  padding:10px;
+  margin:5px;
+  border-radius:10px;
+}
+
+.user{background:#2563eb;}
+.bot{background:#ffffff11;}
+
+.chat-input{
+  display:flex;
+  padding:10px;
+}
+
+.chat-input input{
+  flex:1;
+  padding:10px;
+  background:#111;
+  border:none;
+  color:white;
+}
+
+.chat-input button{
+  background:#00d4ff;
+  border:none;
+  padding:10px;
+  margin-left:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<nav class="navbar">
+  <div class="logo">🧠 Neuro AI</div>
+  <div class="status">🟢 LIVE</div>
+</nav>
+
+<section class="hero">
+  <h1>
+    <span>NEURAL</span><br>
+    INTELLIGENCE<br>
+    <em>SYSTEM</em>
+  </h1>
+  <p>🚀 AI-powered future interface with voice + 3D + automation</p>
+</section>
+
+<div id="hologram"></div>
+
+<div class="chat-btn" onclick="toggleChat()">🤖</div>
+
+<div class="chat" id="chat">
+  <div class="chat-header">
+    🤖 Neuro AI
+    <button onclick="toggleChat()">❌</button>
+  </div>
+
+  <div class="chat-body" id="chatBox"></div>
+
+  <div class="chat-input">
+    <input id="userInput" placeholder="Ask anything..." />
+    <button onclick="sendMessage()">➤</button>
+    <button onclick="startVoice()">🎤</button>
+  </div>
+</div>
+
+<script>
+
+/* CHAT */
+const chat=document.getElementById("chat");
+const chatBox=document.getElementById("chatBox");
+const input=document.getElementById("userInput");
+
+function toggleChat(){
+  chat.classList.toggle("active");
+}
+
+function sendMessage(){
+  let msg=input.value.trim();
+  if(!msg) return;
+
+  addMessage(msg,"user");
+  input.value="";
+
+  fetch("http://localhost:5005/webhooks/rest/webhook",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sender:"user",message:msg})
+  })
+  .then(r=>r.json())
+  .then(data=>{
+    data.forEach(d=>{
+      if(d.text){
+        addMessage(d.text,"bot");
+        speak(d.text);
+      }
+    });
+  });
+}
+
+function addMessage(text,type){
+  let div=document.createElement("div");
+  div.className="message "+type;
+  div.innerText=text;
+  chatBox.appendChild(div);
+}
+
+/* 🔊 VOICE */
+function speak(text){
+  let s=new SpeechSynthesisUtterance(text);
+  speechSynthesis.speak(s);
+}
+
+function startVoice(){
+  let rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+  rec.start();
+  rec.onresult=e=>{
+    input.value=e.results[0][0].transcript;
+    sendMessage();
+  };
+}
+
+/* 🌌 PARTICLES */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let p=[];
+for(let i=0;i<120;i++){
+  p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height});
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  p.forEach(a=>{
+    ctx.fillStyle="#00d4ff";
+    ctx.fillRect(a.x,a.y,2,2);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* 🧬 3D HOLOGRAM */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,1,0.1,1000);
+const renderer=new THREE.WebGLRenderer({alpha:true});
+renderer.setSize(350,350);
+
+document.getElementById("hologram").appendChild(renderer.domElement);
+
+const sphere=new THREE.Mesh(
+  new THREE.SphereGeometry(1,32,32),
+  new THREE.MeshBasicMaterial({wireframe:true,color:0x00d4ff})
+);
+
+scene.add(sphere);
+camera.position.z=3;
+
+function render(){
+  requestAnimationFrame(render);
+  sphere.rotation.x+=0.01;
+  sphere.rotation.y+=0.01;
+  renderer.render(scene,camera);
+}
+render();
+
+</script>
+
+</body>
+</html>
